@@ -1,0 +1,21 @@
+/* Added to the generated reference by tools/postprocess-docs.php. */
+
+/* A long unbreakable link or default value must not widen the page on a phone. */
+.phpdocumentor-content,
+.phpdocumentor-tag-list__definition,
+.phpdocumentor-tag-link,
+.phpdocumentor-tag-link a,
+.phpdocumentor-description {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+/* The template's light green is about 2:1 on white. This one is about 5:1, and white text on it passes too. */
+:root {
+    --primary-color: hsl(var(--primary-color-hue), var(--primary-color-saturation), 32%);
+    --primary-color-darken: hsl(var(--primary-color-hue), var(--primary-color-saturation), 27%);
+}
+
+.phpdocumentor-intro {
+    margin: 0 0 1.5em;
+    max-width: 46em;
+}

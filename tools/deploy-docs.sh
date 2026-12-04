@@ -3,10 +3,14 @@
 #
 #   tools/deploy-docs.sh               generate, add the analytics beacon, upload
 #   tools/deploy-docs.sh --build-only  generate into a temporary folder and stop
+#   DOCS_OUT=/some/folder tools/deploy-docs.sh --build-only   same, into a folder you keep
 #
-# The HTML is generated fresh into a temporary folder, never into git. Cloudflare
-# Web Analytics is added to every .html file there, on a real deploy only, so
-# the docs you open locally (docs/html) never load it.
+# The HTML is generated fresh into a temporary folder, never into git. Both modes
+# run tools/postprocess-docs.php, which serves the fonts and scripts from the
+# site itself (tools/docs-assets) so a visit makes no request to Google, cdnjs
+# or jsDelivr, and adds the small fixes in tools/docs-fixes.css. Cloudflare
+# Web Analytics is added to every .html file, on a real deploy only, so
+# the docs you open locally never load it.
 #
 # Needs tools/phpDocumentor.phar (composer docs:install). Upload is rsync over
 # SSH; the login comes from ~/.config/dealmobile/hosting.env (SSH_HOST, SSH_USER,
@@ -27,7 +31,7 @@ BUILD_ONLY=0
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-OUT="$WORK/html"
+OUT="${DOCS_OUT:-$WORK/html}"
 
 echo "== Generating the reference"
 (cd "$HERE" && php tools/phpDocumentor.phar run -d src -t "$OUT" \
@@ -36,8 +40,11 @@ COUNT="$(find "$OUT" -name '*.html' | wc -l)"
 [[ "$COUNT" -gt 0 ]] || { echo "no HTML was generated" >&2; exit 1; }
 echo "$COUNT pages"
 
+echo "== Serving fonts and scripts from the site, adding the fixes"
+php "$HERE/tools/postprocess-docs.php" "$OUT"
+
 if [[ $BUILD_ONLY == 1 ]]; then
-    echo "Built into $OUT (removed on exit); no analytics added, nothing uploaded"
+    echo "Built into $OUT${DOCS_OUT:+ (kept)}; no analytics added, nothing uploaded"
     exit 0
 fi
 
